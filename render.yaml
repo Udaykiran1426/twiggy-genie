@@ -1,0 +1,44 @@
+services:
+  - type: web
+    name: twiggy-genie
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    region: singapore
+    autoDeploy: true
+    healthCheckPath: /api/health
+    disk:
+      name: twiggy-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: TWIGGY_DB_PATH
+        value: /data/twiggy.db
+      - key: TWIGGY_DATA_DIR
+        value: /app/data/twiggy_genie_v1
+      - key: PORT
+        value: "10000"
+      - key: MCP_TRANSPORT
+        value: auto
+      - key: MCP_SERVER_URL
+        value: http://127.0.0.1:10000/mcp
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_TIMEOUT_SECONDS
+        value: "30"
+      - key: GEMINI_MAX_RETRIES
+        value: "2"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: TOKEN_TTL_SECONDS
+        value: "604800"
+      - key: HIGH_VALUE_THRESHOLD_INR
+        value: "2000"
+      - key: CONFIRMATION_TTL_SECONDS
+        value: "300"
+      - key: ORDER_STEP_SECONDS
+        value: "8"
