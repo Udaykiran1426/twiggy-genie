@@ -10,6 +10,12 @@ load_dotenv(BASE_DIR / ".env")
 DATA_DIR = Path(os.getenv("TWIGGY_DATA_DIR", str(BASE_DIR / "data" / "twiggy_genie_v1")))
 DB_PATH = Path(os.getenv("TWIGGY_DB_PATH", str(BASE_DIR / "twiggy.db")))
 
+# Optional Turso (libSQL) HTTP configuration for stateless hosting (e.g. Vercel).
+# When TURSO_DATABASE_URL is unset, Twiggy Genie uses local SQLite at TWIGGY_DB_PATH.
+TURSO_DATABASE_URL = os.getenv("TURSO_DATABASE_URL", "").strip()
+TURSO_AUTH_TOKEN = os.getenv("TURSO_AUTH_TOKEN", "").strip()
+TURSO_TIMEOUT_SECONDS = float(os.getenv("TURSO_TIMEOUT_SECONDS", "20"))
+
 HIGH_VALUE_THRESHOLD_INR = int(os.getenv("HIGH_VALUE_THRESHOLD_INR", "2000"))
 CONFIRMATION_TTL_SECONDS = int(os.getenv("CONFIRMATION_TTL_SECONDS", "300"))
 ORDER_STEP_SECONDS = float(os.getenv("ORDER_STEP_SECONDS", "8"))
