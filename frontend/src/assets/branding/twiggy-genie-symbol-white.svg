@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512" role="img" aria-label="twiggy genie white symbol">
+
+  <path d="M50 8 C51.6 17.5 54.5 20.4 64 22 C54.5 23.6 51.6 26.5 50 36 C48.4 26.5 45.5 23.6 36 22 C45.5 20.4 48.4 17.5 50 8 Z" fill="#FFB067"/>
+  <path d="M18 68 C18 47.5 31.8 33.5 50 33.5 C68.2 33.5 82 47.5 82 68 Z" fill="#FFFFFF"/>
+  <path d="M31 61 C32.6 49.5 39.2 42.5 48.5 41.2" fill="none" stroke="#D92638" stroke-opacity="0.28" stroke-width="3.6" stroke-linecap="round"/>
+  <rect x="11" y="73" width="78" height="8.5" rx="4.25" fill="#FFFFFF"/>
+
+</svg>

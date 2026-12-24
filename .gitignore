@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+*.db
+*.db-shm
+*.db-wal
+.env
+.env.*
+.env*
+!.env.example
+dataset.zip
+evals/latest_results.json
+frontend/node_modules/
+frontend/dist/

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 426 96" width="852" height="192" role="img" aria-label="twiggy genie transparent mark">
+  <style>
+    .t-bold { font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif; font-weight: 800; letter-spacing: -0.042em; }
+    .t-sub { font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif; font-weight: 700; letter-spacing: -0.038em; }
+  </style>
+  <g transform="translate(4, 6) scale(0.84)">
+    
+  <defs>
+    <linearGradient id="tgRedDome" x1="15%" y1="15%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#E23744"/>
+      <stop offset="100%" stop-color="#B41526"/>
+    </linearGradient>
+    <linearGradient id="tgSpark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFB067"/>
+      <stop offset="100%" stop-color="#FF8A3D"/>
+    </linearGradient>
+  </defs>
+  <!-- Integrated 4-point AI spark rising from the cloche crown -->
+  <path d="M50 8 C51.6 17.5 54.5 20.4 64 22 C54.5 23.6 51.6 26.5 50 36 C48.4 26.5 45.5 23.6 36 22 C45.5 20.4 48.4 17.5 50 8 Z" fill="url(#tgSpark)"/>
+  <!-- Dining cloche dome with refined subtle highlight notch -->
+  <path d="M18 68 C18 47.5 31.8 33.5 50 33.5 C68.2 33.5 82 47.5 82 68 Z" fill="url(#tgRedDome)"/>
+  <!-- Subtle specular curve hinting ceramic/brushed-metal form without cartoon shine -->
+  <path d="M31 61 C32.6 49.5 39.2 42.5 48.5 41.2" fill="none" stroke="#FFFFFF" stroke-opacity="0.32" stroke-width="3.6" stroke-linecap="round"/>
+  <!-- Clean grounded serving platter line -->
+  <rect x="11" y="73" width="78" height="8.5" rx="4.25" fill="#1F1F24"/>
+
+  </g>
+  <text x="98" y="62" font-size="52" class="t-bold" fill="#1F1F24">twiggy</text>
+  <text x="276" y="62" font-size="52" class="t-sub" fill="#D92638">genie</text>
+</svg>
