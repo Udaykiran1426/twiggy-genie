@@ -3,14 +3,10 @@ services:
     name: twiggy-genie
     runtime: docker
     dockerfilePath: ./Dockerfile
-    plan: starter
+    plan: free
     region: singapore
     autoDeploy: true
     healthCheckPath: /api/health
-    disk:
-      name: twiggy-data
-      mountPath: /data
-      sizeGB: 1
     envVars:
       - key: TWIGGY_DB_PATH
         value: /data/twiggy.db
