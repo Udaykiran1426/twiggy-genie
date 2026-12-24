@@ -1,18 +1,26 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "version": 2,
-  "buildCommand": "cd frontend && npm ci && npm run build",
-  "outputDirectory": "frontend/dist",
-  "functions": {
-    "api/index.py": {
-      "maxDuration": 300,
-      "includeFiles": "{app,data}/**"
+  "services": {
+    "frontend": {
+      "root": "frontend",
+      "framework": "vite"
+    },
+    "backend": {
+      "root": ".",
+      "framework": "fastapi",
+      "entrypoint": "app.main:app",
+      "functions": {
+        "app/main.py": {
+          "maxDuration": 300,
+          "includeFiles": "data/**"
+        }
+      }
     }
   },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/index.py" },
-    { "source": "/mcp", "destination": "/api/index.py" },
-    { "source": "/mcp/(.*)", "destination": "/api/index.py" },
-    { "source": "/((?!assets/|images/|api/|mcp(?:/|$)).*)", "destination": "/index.html" }
+    { "source": "/api/(.*)", "destination": { "service": "backend" } },
+    { "source": "/mcp", "destination": { "service": "backend" } },
+    { "source": "/mcp/(.*)", "destination": { "service": "backend" } },
+    { "source": "/((?!api/|mcp(?:/|$)).*)", "destination": { "service": "frontend" } }
   ]
 }

@@ -183,14 +183,25 @@ def turso_env(tmp_path, monkeypatch):
 def test_vercel_entrypoint_and_config():
     root = Path(__file__).resolve().parent.parent
     vercel = json.loads((root / "vercel.json").read_text(encoding="utf-8"))
-    assert vercel["outputDirectory"] == "frontend/dist"
-    assert vercel["functions"]["api/index.py"]["maxDuration"] == 300
-    sources = {r["source"] for r in vercel["rewrites"]}
-    assert "/api/(.*)" in sources and "/mcp" in sources and "/mcp/(.*)" in sources
-    assert "/((?!assets/|images/|api/|mcp(?:/|$)).*)" in sources
-    # Verify api/index.py exports FastAPI app cleanly
+    services = vercel["services"]
+    assert services["frontend"] == {"root": "frontend", "framework": "vite"}
+    assert services["backend"]["root"] == "."
+    assert services["backend"]["framework"] == "fastapi"
+    assert services["backend"]["entrypoint"] == "app.main:app"
+    assert services["backend"]["functions"]["app/main.py"] == {
+        "maxDuration": 300,
+        "includeFiles": "data/**",
+    }
+    rw = {r["source"]: r["destination"] for r in vercel["rewrites"]}
+    assert rw["/api/(.*)"] == {"service": "backend"}
+    assert rw["/mcp"] == {"service": "backend"}
+    assert rw["/mcp/(.*)"] == {"service": "backend"}
+    assert rw["/((?!api/|mcp(?:/|$)).*)"] == {"service": "frontend"}
+    # Verify both app.main and api/index.py expose FastAPI app cleanly
     import api.index as vercel_entry
-    assert vercel_entry.app.title == "Twiggy Genie API & MCP Server"
+    from app.main import app as main_app
+    assert vercel_entry.app is main_app
+    assert main_app.title == "Twiggy Genie API & MCP Server"
 
 
 def test_url_normalization_and_sqlite_fallback(monkeypatch):
