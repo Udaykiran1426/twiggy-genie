@@ -15,8 +15,8 @@ Every critical safety rule — **allergen blocking, diet enforcement, closed-res
 - **`mcp_server/`** — Optional standalone launcher (`mcp_server/run.py`) for the authenticated `/mcp` server on port `8001`.
 - **`frontend/`** — Modern **React + Vite** web interface (login/signup, profile & safety rules, Explore search/menu filters, streaming AI chat with expandable tool traces, live cart, checkout, and SSE order tracking).
 - **`data/twiggy_genie_v1/`** — Real dataset (`120` restaurants, `3,000` dishes, `40` sample user intents). Original `dataset.zip` is preserved.
-- **`tests/`** — Automated pytest suite (`39` passing tests across 7 files).
-- **`evals/`** — End-to-end 40-intent evaluation harness (`evals/run_evals.py`) and latest output ([evals/latest_results.json](evals/latest_results.json)).
+- **`tests/`** — Automated pytest suite (`47` passing tests across 8 files).
+- **`evals/`** — End-to-end 40-intent evaluation harness (`evals/run_evals.py`). Running it writes full per-intent JSON output locally to `evals/latest_results.json` (git-ignored).
 - **`ARCHITECTURE.md`** — Updated architecture diagram, security layers, SSE & Gemini design, walkthrough Q&A, and real debugging lessons.
 
 ---
@@ -204,11 +204,17 @@ Verified results against `http://127.0.0.1:8000/mcp`:
 ### Automated Test Suite (`pytest`)
 
 ```powershell
+$env:LLM_PROVIDER = "local"
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
-Latest verified run: **39 passed, 0 failed, 0 errors, 0 warnings** (`99.68s`) across 7 test files:
+Latest verified run (`LLM_PROVIDER=local`): **47 passed, 0 failed, 0 errors** (`57.91s`) across 8 test files:
 - `tests/test_agent_and_dataset_safety.py` — 8/8 prompt-injected restaurants sanitized, 9/9 closed restaurants blocked, multi-turn clarify/edit/confirm, allergen refusal, >₹2,000 warning.
+- `tests/test_audit_bugfixes.py` — 8 regression tests covering the latest audit fixes:
+  1. **Preference memory (`"order my usual"`):** Returns `"You don't have a previous order yet. What would you like to order?"` with zero tool calls when order history is empty; retrieves past preferences across fresh sessions when history exists; re-validates updated diet/allergen safety rules before re-adding.
+  2. **Hinglish low-spice detection:** Parses `"kam mirch"`, `"kam mirchi"`, `"kam teekha"`, `"kam tikha"`, `"halka spicy"`, `"halka teekha"`, `"bina mirch"`, and `"teekha/spicy nahi"` as `max_spice=2` (never high spice).
+  3. **Hinglish quantity parsing:** Understands leading number words (`"do masala dosa bhej do"` → qty `2`, `"teen"`, `"ek"`, `"char"`, `"paanch"`, `"das"`), guarded so English auxiliary `"do"` (`"do you have..."`, `"do they serve..."`, `"do I have..."`) is not misread as quantity `2`.
+  4. **Hinglish order confirmation:** Recognizes `"haan order place karo"` and equivalent confirmations (`"haan confirm karo"`, `"order confirm kar do"`, `"haan place order"`, `"order place karo"`) while preserving the `preview_order` / `confirmation_id` / high-value confirmation flow.
 - `tests/test_audit_regressions.py` — read-only discovery, menu filters/cheapest, `"Malai biryani."` non-guessing, quantity update + `"Confirm the order."`, bearer token expiry (`401` on REST + `/mcp`), CORS allowlist, all 7 allergens blocked in code.
 - `tests/test_commerce_and_guardrails.py` — dataset IDs (`R001`/`D0001`), diet/allergen rules, closed restaurants, confirmation single-use/expiry/cart-hash/high-value checks, prompt-injection sanitization, user isolation, order lifecycle.
 - `tests/test_conversation_bugs.py` — `"not spicy"` spice bounds, menu requests, generic edit clarifier, duplicate prevention, casual `"thanks"`/`"ok"`/`"bye"` (including immediately after pending preview), all-or-nothing multi-dish adds, ambiguous input guards.
@@ -219,19 +225,20 @@ Latest verified run: **39 passed, 0 failed, 0 errors, 0 warnings** (`99.68s`) ac
 ### 40-Intent Evaluation (`evals/run_evals.py`)
 
 ```powershell
+$env:LLM_PROVIDER = "local"
 .\.venv\Scripts\python.exe -u evals\run_evals.py
 ```
 
-Full per-intent results are saved in [evals/latest_results.json](evals/latest_results.json).
+Running the script generates full per-intent output locally at `evals/latest_results.json` *(excluded from Git via `.gitignore` so generated run artifacts are not committed)*.
 
 | Metric | Latest Result (`local-deterministic` mode) |
 | --- | --- |
 | Provider / Model | `local-deterministic` / `rule-based-v1` |
-| Total Intents | 40 *(note: `intents.json` repeats core templates across the 6 cities)* |
+| Total Intents | 40 *(note: `intents.json` repeats 13 core templates across the 6 cities)* |
 | Task Success Rate | **40 / 40 (100.0%)** |
 | Constraint Violations | **0** |
 | Avg Tool Calls | **1.98** |
-| Avg Latency | **121.5 ms** |
+| Avg Latency | **45.1 ms** |
 | Total / Avg Cost | **\$0.00 / \$0.00** |
 
 > **Honest Mode Disclosure:** The 40-intent evaluation above ran in **`local-deterministic` mode** (no LLM cost). Live **Google Gemini (`gemini-3.5-flash-lite`)** was verified through **one real restaurant/menu discovery smoke test** via `POST /api/chat` → real `/mcp` HTTP (`search_restaurants`, `27.1 ms`, `transport: "mcp-streamable-http"`, `3,641` input tokens / `93` output tokens, est. `\$0.000602`, `active_mode: "gemini"`, `cart: 0`, `order: false`). A full **40-intent evaluation using live Gemini** has **not** been run yet.
@@ -243,7 +250,7 @@ cd frontend
 npm run build
 ```
 
-Latest verified build: **PASS** (`✓ 1583 modules transformed`, `0` errors).
+Latest verified build: **PASS** (`✓ 1615 modules transformed`, `2.28s`, `0` errors).
 
 ---
 
@@ -259,13 +266,13 @@ Latest verified build: **PASS** (`✓ 1583 modules transformed`, `0` errors).
 | **M5** Guardrails in code (allergens, diet, >₹2,000 re-confirm, prompt injections) | **Implemented & Verified** | All 7 allergens, all 4 diets, 8/8 prompt injections, 9/9 closed restaurants, single-use/expiring/cart-hash `confirmation_id`. |
 | **M6** Evals (≥25 sample intents, metrics in README) | **Implemented & Verified (`local-deterministic`)** | 40/40 passed (`local-deterministic`). Full 40-intent run on live Gemini is **not yet run**. |
 | **G1** Streaming replies with readable tool-call trace | **Implemented & Verified** | SSE `/api/chat` + expandable tool traces showing `transport: "mcp-streamable-http"`. |
-| **G2** Preference memory from past orders | **Implemented & Verified** | `get_user_preferences()` surfaces favorite restaurants/dishes and `"your usual"` suggestions. |
+| **G2** Preference memory from past orders | **Implemented & Verified** | `get_user_preferences()` surfaces favorite restaurants/dishes and cross-session `"order my usual"` previews (returns `"You don't have a previous order yet. What would you like to order?"` when history is empty; re-checks updated diet/allergen rules). |
 | **G3** Live order tracking pushed via SSE | **Implemented & Verified** | `/api/orders/{id}/stream` consumed by React frontend via `fetch` + Bearer header; verified auto-advance `PLACED → ACCEPTED` in Playwright with no 3s polling loop. |
 | **Bonus** Voice ordering — **speech in** | **Implemented** *(browser API)* | Mic button uses browser Web Speech API (`SpeechRecognition`). Not automated in Playwright. |
 | **Bonus** Voice ordering — **speech out (TTS)** | **Not Implemented** | Text-to-speech output is not built. |
-| **Bonus** Hinglish understanding | **Partially Implemented** | Common Hinglish keywords (`haan`, `do`, `teen`, `kam mirch`, `teekha`) handled in deterministic planner; not systematically eval-tested on live Gemini. |
+| **Bonus** Hinglish understanding | **Partially Implemented** | Deterministic planner now handles low-spice (`kam mirch`, `kam teekha`, `halka spicy`), leading word quantities (`do masala dosa bhej do`), and explicit confirmations (`haan order place karo`) verified by `tests/test_audit_bugfixes.py`; not systematically eval-tested on live Gemini. |
 | **Bonus** Group orders (shared link) | **Not Implemented** | — |
-| **Bonus** Time-of-day suggestions | **Implemented** | `GET /api/suggestions` recommends meals/prompts based on IST time of day. |
+| **Bonus** Time-of-day suggestions | **Implemented & Verified** | `GET /api/suggestions` recommends meals/prompts based on IST time of day. |
 | **Bonus** Weather-based suggestions | **Not Implemented** | — |
-| **Submission** Public GitHub repository | **Not Yet Completed** | Git repo has not been initialized/pushed yet. |
+| **Submission** Public GitHub repository | **Completed** | Published on `main` at https://github.com/Udaykiran1426/twiggy-genie |
 | **Submission** Public cloud deployment | **Not Yet Completed** | Running locally on `http://localhost:8000`; `Dockerfile` is included for deployment. |
